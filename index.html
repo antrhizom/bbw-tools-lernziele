@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BBW-Tools pro Lernziel – SLP ABU EBA</title>
+  <style>
+    :root {
+      --bg:#f5f6fa;--card:#fff;--accent:#2d5fcf;--accent-lt:#e8eefb;
+      --txt:#23272f;--muted:#6b7280;--border:#e2e5ea;--radius:10px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;}
+
+    @media print{
+      body{background:#fff;font-size:9pt;}
+      .no-print{display:none!important;}
+      .tool-theme{break-inside:avoid;box-shadow:none;border:1px solid #ccc;}
+      .tool-lz{break-inside:avoid;}
+      header{padding:8px 0;}
+      .container{max-width:100%;padding:0 10px;}
+      .info-panel{break-inside:avoid;}
+    }
+
+    header{background:linear-gradient(135deg,#1e3a6e,#2d5fcf);color:#fff;padding:28px 0 24px;text-align:center;}
+    header h1{font-size:1.5rem;font-weight:700;}
+    header p{font-size:.9rem;opacity:.85;margin-top:4px;}
+    .container{max-width:1060px;margin:0 auto;padding:0 20px;}
+
+    .info-panel{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 4px rgba(0,0,0,.06);padding:24px 28px;margin:20px 0;}
+    .info-panel h2{font-size:1.1rem;font-weight:700;margin-bottom:14px;color:var(--accent);}
+    .info-panel p,.info-panel li{font-size:.88rem;color:#374151;}
+    .info-panel ul{padding-left:20px;margin:6px 0;}
+    .info-panel li{margin-bottom:4px;}
+
+    .tool-theme{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:18px;overflow:hidden;}
+    .tool-theme.hidden{display:none;}
+    .th-header{padding:14px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;}
+    .th-num{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;}
+    .th-header h2{font-size:.98rem;font-weight:700;flex:1;}
+    .yr{font-size:.7rem;padding:2px 10px;border-radius:10px;background:var(--accent-lt);color:var(--accent);font-weight:600;}
+    .arrow{font-size:1.1rem;color:var(--muted);transition:transform .2s;}
+    .tool-theme.open .arrow{transform:rotate(180deg);}
+    .th-body{padding:0 20px 16px;display:none;}
+    .tool-theme.open .th-body{display:block;}
+
+    .tool-lz{background:#f9fafb;border-radius:8px;padding:12px 14px;margin-bottom:8px;border-left:3px solid transparent;}
+    .tool-lz h4{font-size:.86rem;font-weight:600;margin-bottom:4px;}
+    .tool-lz .lz-context{font-size:.78rem;color:var(--muted);margin-bottom:6px;font-style:italic;}
+
+    .tool-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;}
+    @media(max-width:800px){.tool-grid{grid-template-columns:1fr;}}
+    .tool-col{border-radius:6px;padding:8px 10px;font-size:.76rem;}
+    .tool-col h6{font-size:.68rem;text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:4px;}
+    .tool-col ul{list-style:none;padding:0;margin:0;}
+    .tool-col li{padding:2px 0 2px 12px;position:relative;font-size:.76rem;}
+    .tool-col li::before{content:'•';position:absolute;left:0;font-weight:700;}
+    .col-vorb{background:#faf5ff;border:1px solid #e9d5ff;} .col-vorb h6{color:#7c3aed;} .col-vorb li{color:#6b21a8;}
+    .col-org{background:#fff7ed;border:1px solid #fed7aa;} .col-org h6{color:#ea580c;} .col-org li{color:#c2410c;}
+    .col-lern{background:#f0fdf4;border:1px solid #bbf7d0;} .col-lern h6{color:#16a34a;} .col-lern li{color:#166534;}
+    .ki-badge{font-size:.58rem;padding:1px 5px;border-radius:8px;background:#dbeafe;color:#1e40af;font-weight:700;vertical-align:middle;}
+
+    .filter-bar{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 4px rgba(0,0,0,.06);margin:20px 0;padding:16px 20px;}
+    .filter-chips{display:flex;flex-wrap:wrap;gap:5px;}
+    .chip{display:inline-block;padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:.8rem;cursor:pointer;transition:all .15s;user-select:none;}
+    .chip:hover{border-color:var(--accent);background:var(--accent-lt);}
+    .chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+    .persp-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+    .pchip{display:inline-block;padding:4px 12px;border-radius:16px;font-size:.76rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;transition:all .15s;user-select:none;}
+    .pchip:hover{opacity:.85;}
+    .pchip.active{color:#fff;border-color:transparent;}
+    .pchip[data-p="all"].active{background:var(--accent);}
+    .pchip[data-p="vorb"].active{background:#7c3aed;}
+    .pchip[data-p="org"].active{background:#ea580c;}
+    .pchip[data-p="lern"].active{background:#16a34a;}
+
+    .btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+    .btn{padding:7px 18px;border:none;border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer;}
+    .btn-p{background:var(--accent);color:#fff;} .btn-p:hover{background:#1d4db8;}
+    .btn-o{background:transparent;border:1.5px solid var(--border);color:var(--muted);} .btn-o:hover{border-color:var(--accent);color:var(--accent);}
+    .btn-d{background:#111827;color:#fff;} .btn-d:hover{background:#000;}
+
+    .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;}
+    .legend-item{display:flex;align-items:center;gap:5px;font-size:.78rem;}
+    .legend-dot{width:14px;height:14px;border-radius:3px;}
+
+    footer{text-align:center;padding:28px 0;font-size:.75rem;color:var(--muted);}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>BBW-Tools pro Lernziel</h1>
+    <p>SLP ABU EBA &middot; Welche BBW-Tools eignen sich für welches Lernziel?</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="info-panel">
+    <h2>Drei Perspektiven</h2>
+    <p>Für jedes Lernziel wird gezeigt, welche <strong>konkreten BBW-Tools</strong> sich eignen – aufgeteilt in drei Perspektiven:</p>
+    <ul>
+      <li><strong style="color:#7c3aed;">LP vorbereiten</strong> – Womit bereitet die Lehrperson den Unterricht vor?</li>
+      <li><strong style="color:#ea580c;">LP organisieren</strong> – Womit organisiert die LP den Lernprozess im Unterricht?</li>
+      <li><strong style="color:#16a34a;">Lernende</strong> – Welche Tools müssen die Lernenden beherrschen / einsetzen?</li>
+    </ul>
+    <div class="legend" style="margin-top:10px;">
+      <div class="legend-item"><div class="legend-dot" style="background:#7c3aed;"></div>LP vorbereiten</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ea580c;"></div>LP organisieren</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#16a34a;"></div>Lernende</div>
+    </div>
+  </div>
+
+  <div class="filter-bar no-print">
+    <div class="filter-chips" id="toolThemeFilters">
+      <span class="chip active" data-tf="all">Alle Themen</span>
+      <span class="chip" data-tf="1">T1</span><span class="chip" data-tf="2">T2</span><span class="chip" data-tf="3">T3</span><span class="chip" data-tf="4">T4</span>
+      <span class="chip" data-tf="5">T5</span><span class="chip" data-tf="6">T6</span><span class="chip" data-tf="7">T7</span><span class="chip" data-tf="8">T8</span>
+    </div>
+    <div class="persp-chips" style="margin-top:8px;">
+      <span class="filter-label" style="font-size:.75rem;font-weight:600;color:var(--muted);align-self:center;">Perspektive:</span>
+      <span class="pchip active" data-p="all">Alle</span>
+      <span class="pchip" data-p="vorb">LP vorbereiten</span>
+      <span class="pchip" data-p="org">LP organisieren</span>
+      <span class="pchip" data-p="lern">Lernende</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="expandAll()">Alle aufklappen</button>
+      <button class="btn btn-o" onclick="collapseAll()">Alle zuklappen</button>
+      <button class="btn btn-d" onclick="handlePrint()">Als PDF drucken</button>
+    </div>
+  </div>
+
+  <div id="toolsContainer"></div>
+
+</div>
+
+<footer class="no-print">
+  <p>BBW-Tools pro Lernziel &middot; Basis: SLP ABU EBA 2-jährige Grundbildung (Bildungsrat, 05.01.2026) &amp; Lizenzbestand BBW Winterthur</p>
+</footer>
+
+<script>
+const DATA = [
+  {id:1,year:1,title:"Ins Berufsleben einsteigen",
+   lernziele:[
+     {nr:"1.1.1",titel:"Orientierung Arbeitswelt / Lehrvertrag",
+      context:"I&K digital · Recht: Lehrvertrag, Konfliktmanagement",
+      vorb:["to-teach.ai – Arbeitsblätter generieren","Copilot – Fallbeispiele erstellen","fobizz – Lernraum vorbereiten"],
+      org:["Teams – Aufgaben verteilen, Dateiaustausch","OpenOlat – Kurs/Aufgaben bereitstellen","fobizz – Lernräume freischalten"],
+      lern:["Teams – Videokonferenz, Chat, Dateien","Copilot – KI-Chat für Fragen","OpenOlat – Aufgaben bearbeiten"]},
+     {nr:"1.1.2",titel:"Digitalen Lern-/Arbeitsplatz einrichten",
+      context:"Rezeption schriftlich/bildlich · Techn. & dig. Transformation",
+      vorb:["to-teach.ai – Anleitungen generieren","Word – Schritt-für-Schritt-Anleitungen"],
+      org:["Teams – Klassenkommunikation einrichten","OneNote – Klassennotebook anlegen"],
+      lern:["OneNote – Lernjournal einrichten","Teams – Chat/Kalender nutzen","Word – Dokumente erstellen/ablegen"]},
+     {nr:"1.2.1",titel:"Regeln/Zuständigkeiten verstehen",
+      context:"Rezeption schriftlich/bildlich · Recht: Umgangsregeln, Meldewege",
+      vorb:["Word/PowerPoint – Unterlagen erstellen"],
+      org:["OpenOlat – Dokumente bereitstellen"],
+      lern:["Word – Texte lesen und markieren"]},
+     {nr:"1.2.2",titel:"Entlastungsstrategien / Selbstsorge",
+      context:"Rezeption mündlich · Identität & Sozialisation",
+      vorb:["Clipchamp – Audio-/Videobeiträge vorbereiten"],
+      org:["Mentimeter – Stimmungsbild erheben"],
+      lern:["OneNote – Lernjournal führen"]}
+   ]},
+  {id:2,year:1,title:"Bewusst konsumieren und handeln",
+   lernziele:[
+     {nr:"2.1.1",titel:"Budget erstellen, Schuldenrisiken erkennen",
+      context:"Rezeption audiovisuell · Wirtschaft: Budget, Schuldenfallen",
+      vorb:["simpleshow – Erklärvideo Budget erstellen","Excel – Budgetvorlage vorbereiten","Clipchamp – Videoclips produzieren"],
+      org:["OpenOlat – Videos einbetten, Aufgaben stellen","Forms – Budget-Quiz erstellen"],
+      lern:["Excel – Budget-Tabelle ausfüllen","Copilot – Fachbegriffe nachfragen"]},
+     {nr:"2.1.2",titel:"Strategien nachhaltiger Konsum",
+      context:"Produktion mündlich · Ökologie: Produktbewertung",
+      vorb:["Copilot – Diskussionsfragen generieren"],
+      org:["Mentimeter – Meinungsbild erheben"],
+      lern:[]},
+     {nr:"2.2.1",titel:"Betriebliche Grundlagen verstehen",
+      context:"Produktion mündlich · Wirtschaft: Betrieb-Kunden-Kommunikation",
+      vorb:["PowerPoint – Präsentation vorbereiten"],
+      org:["Padlet – Branchenvergleich sammeln"],
+      lern:["PowerPoint – Kurzpräsentation erstellen"]},
+     {nr:"2.2.2",titel:"Folgen Massenkonsum aufzeigen",
+      context:"Rezeption audiovisuell · Ökologie: Rohstoffverbrauch, CO₂",
+      vorb:["Clipchamp – Videoclips vorbereiten","Statista – Statistiken recherchieren"],
+      org:["OpenOlat – Videos/Aufgaben einbetten"],
+      lern:["Statista – Daten recherchieren","Canva – Infografik erstellen"]}
+   ]},
+  {id:3,year:1,title:"Sicherheit und Gesundheit",
+   lernziele:[
+     {nr:"3.1.1",titel:"Risiken im Alltag und Betrieb aufzeigen",
+      context:"I&K mündlich · Recht: Sicherheitsregeln, Arbeitsschutz",
+      vorb:["to-teach.ai – Arbeitsblätter generieren","Actionbound – Sicherheits-Rallye erstellen"],
+      org:["Actionbound – Rallye durchführen","Mentimeter – Gefahren-Ranking"],
+      lern:["Actionbound – Rallye absolvieren"]},
+     {nr:"3.1.2",titel:"Absicherung prüfen",
+      context:"Produktion schriftlich/bildlich · Recht: Gesetzliche Grundlagen",
+      vorb:["fobizz – KI-Lernraum mit Prompts vorbereiten"],
+      org:["fobizz – Lernraum freischalten","Forms – Verständnis-Check"],
+      lern:["Copilot – Prompts formulieren, Fachbegriffe klären","Canva – Übersicht/Bild erzeugen"]},
+     {nr:"3.2.1",titel:"Gesellschaftliche Normen reflektieren",
+      context:"I&K mündlich · Identität & Sozialisation: Darstellungsweisen",
+      vorb:["Copilot – Diskussionsimpulse erstellen"],
+      org:["Mentimeter – Umfrage/Wortwolke"],
+      lern:[]},
+     {nr:"3.2.2",titel:"Gesundheitsfördernder Lebensstil",
+      context:"Produktion schriftlich/bildlich · Identität & Sozialisation",
+      vorb:["fobizz – KI-Aufgaben vorbereiten"],
+      org:["fobizz – Lernraum"],
+      lern:["Copilot – Prompts formulieren","Canva – Visualisierung erstellen","OneNote – Tagebuch/Journal"]}
+   ]},
+  {id:4,year:1,title:"Medien und digitale Welt",
+   lernziele:[
+     {nr:"4.1.1",titel:"Digitale Werkzeuge situationsgerecht nutzen",
+      context:"I&K digital · Techn. & dig. Transformation: Werkzeugkasten",
+      vorb:["to-teach.ai – Übungen zu Office-Tools","Word – Anleitungen erstellen"],
+      org:["Teams – Gemeinsame Dokumente","OneNote – Klassennotebook"],
+      lern:["Word – Dokumente erstellen","Excel – Tabellen anlegen","PowerPoint – Präsentationen","Teams – Zusammenarbeit","OneNote – Notizen"]},
+     {nr:"4.1.2",titel:"KI anwenden, Produkte mit KI überarbeiten",
+      context:"I&K digital · Kultur: KI-Funktionen für Medieninhalte",
+      vorb:["fobizz – KI-Lernraum mit Aufgaben","Copilot – Beispiel-Prompts vorbereiten","Clipchamp – Screencast-Anleitung"],
+      org:["fobizz – KI-Lernraum freischalten","OneNote – Lernjournale verwalten"],
+      lern:["Copilot – KI-Chat für Text","Canva – KI-Bildgenerierung","Clipchamp – Screencast-Feedback","OneNote – Lernjournal führen"]},
+     {nr:"4.2.1",titel:"Verlässliche Informationen finden und prüfen",
+      context:"I&K schriftlich · Techn. & dig. Transformation: Recherche, KI",
+      vorb:["to-teach.ai – Rechercheaufträge generieren","Copilot – Recherche-Beispiele"],
+      org:["Teams – Gemeinsame Quellensammlung","Padlet – Quellenpinnwand"],
+      lern:["Copilot – KI-Recherche","swissdox – Zeitungsartikel suchen","E-Thek – E-Books/Zeitschriften","Statista – Statistiken finden"]},
+     {nr:"4.2.2",titel:"Social Media verantwortungsvoll nutzen, KI-Inhalte erkennen",
+      context:"I&K mündlich · Kultur: Künstlich erzeugte Inhalte",
+      vorb:["Copilot – Fallbeispiele generieren","fobizz – Deepfake-Szenarien vorbereiten"],
+      org:["Padlet – Fallbeispiele sammeln","Mentimeter – Einschätzungen abfragen"],
+      lern:["Copilot – Inhalte prüfen lassen"]}
+   ]},
+  {id:5,year:2,title:"Meinung bilden und mitgestalten",
+   lernziele:[
+     {nr:"5.1.1",titel:"Politische Beiträge verstehen und einordnen",
+      context:"Rezeption mündlich · Ökologie: Klimawandel, ökolog. Fussabdruck",
+      vorb:["Clipchamp – Audio-Clips vorbereiten","Statista – Klimadaten recherchieren"],
+      org:["Mentimeter – Meinungsbild"],
+      lern:["Statista – Daten nachschlagen"]},
+     {nr:"5.1.2",titel:"Eigene Standpunkte entwickeln und vertreten",
+      context:"Produktion multimedial · Politik: Abstimmungsunterlagen",
+      vorb:["Copilot – Argumentationsbeispiele","Canva – Vorlagen für Posts"],
+      org:["Padlet – Standpunkte sammeln"],
+      lern:["Canva – Social-Media-Post erstellen","Copilot – Argumente prüfen/entwickeln"]},
+     {nr:"5.2.1",titel:"Politisches System der Schweiz darstellen",
+      context:"Produktion multimedial · Politik: (Halb)direkte Demokratie",
+      vorb:["simpleshow – Erklärvideo pol. System","learningapps – Quiz erstellen"],
+      org:["learningapps – Quiz bereitstellen","OpenOlat – Lernpfad"],
+      lern:["Canva – Infografik erstellen","learningapps – Quiz lösen"]},
+     {nr:"5.2.2",titel:"Mitwirkungsprojekt gestalten",
+      context:"Produktion multimedial · Politik: Gemeindeorganisation",
+      vorb:["Copilot – Projektbriefing erstellen","Canva – Poster-Vorlage"],
+      org:["Teams – Projektgruppen organisieren","Padlet – Zwischenergebnisse sammeln"],
+      lern:["Clipchamp – Video schneiden","Canva – Poster/Flyer gestalten","Podcastanlage – Podcast aufnehmen","Copilot – Texte für Handlungsaufruf"]}
+   ]},
+  {id:6,year:2,title:"Verträge verstehen – fair handeln",
+   lernziele:[
+     {nr:"6.1.1",titel:"Alltagsverträge beurteilen",
+      context:"Produktion schriftlich/bildlich · Recht: Vertragsrecht",
+      vorb:["fobizz – KI-Lernraum Vertragsanalyse","Copilot – Vertragsbeispiele generieren"],
+      org:["fobizz – Lernraum freischalten","Padlet – Vertragsbeispiele sammeln"],
+      lern:["Copilot – Vertragstexte analysieren lassen","Canva – Info-Post/Story erstellen"]},
+     {nr:"6.1.2",titel:"Rechtliche Abklärung / Unterstützung finden",
+      context:"Produktion mündlich · Recht: Vertragsrecht",
+      vorb:["Copilot – Muster-Beschwerdebriefe"],
+      org:["OpenOlat – Links zu Fachstellen"],
+      lern:["Copilot – Fachbegriffe klären","Word – Beschwerdeschreiben verfassen"]},
+     {nr:"6.2.1",titel:"Ethische vs. rechtliche Regelungen unterscheiden",
+      context:"Produktion mündlich · Ethik: Perspektivenübernahme",
+      vorb:["Copilot – Dilemma-Szenarien erstellen"],
+      org:["Mentimeter – Abstimmung"],
+      lern:[]},
+     {nr:"6.2.2",titel:"Moralische Konflikte lösen",
+      context:"Produktion mündlich · Ethik: Moralische Prinzipien",
+      vorb:["Copilot – Rollenspiel-Szenarien"],
+      org:["Padlet – Gruppenarbeit"],
+      lern:["Padlet – Beiträge posten"]}
+   ]},
+  {id:7,year:2,title:"Arbeit und Zukunft",
+   lernziele:[
+     {nr:"7.1.1",titel:"Fähigkeiten, Interessen, Ziele reflektieren",
+      context:"Rezeption schriftlich/bildlich · Identität & Sozialisation",
+      vorb:["Statista – Arbeitsmarkt-Statistiken","Forms – Selbsteinschätzung erstellen"],
+      org:["Forms – Selbsteinschätzung durchführen","OneNote – Reflexionsjournal"],
+      lern:["Copilot – Weiterbildungsinfos recherchieren","Statista – Arbeitsmarktdaten"]},
+     {nr:"7.1.2",titel:"Berufliche Laufbahn planen / Bewerbung",
+      context:"I&K mündlich · Wirtschaft: Verschiedene Situationen",
+      vorb:["to-teach.ai – Bewerbungs-Übungen","Copilot – Muster-CVs generieren"],
+      org:["Teams – Bewerbungsgespräch-Simulation"],
+      lern:["Word – Lebenslauf/Bewerbung schreiben","Copilot – Bewerbungsbrief überarbeiten","Canva – Lebenslauf gestalten"]},
+     {nr:"7.2.1",titel:"Pflichten gegenüber Staat/Gesellschaft",
+      context:"I&K schriftlich · Politik: Politische Pflichten und Rechte",
+      vorb:["Copilot – Muster-Formulare erstellen"],
+      org:["OpenOlat – Lernpfad Steuern/Behörden"],
+      lern:["Word – Formelles Schreiben","Copilot – Fachbegriffe klären"]},
+     {nr:"7.2.2",titel:"Unterlagen für Behörden zusammenstellen",
+      context:"I&K schriftlich · Wirtschaft: Anspruchsgruppen",
+      vorb:["Word – Formularvorlagen"],
+      org:["Teams – Dateien einsammeln"],
+      lern:["Word – Formulare ausfüllen","OneNote – Dokumente ablegen"]}
+   ]},
+  {id:8,year:2,title:"Kultur und Kunst",
+   lernziele:[
+     {nr:"8.1.1",titel:"Kulturelle Ausdrucksformen beschreiben",
+      context:"Rezeption audiovisuell · Kultur: Ausdrucksformen von Kunst",
+      vorb:["Clipchamp – Video-Beispiele vorbereiten"],
+      org:["Padlet – Beispiele sammeln"],
+      lern:["VR-Brillen – Virtuelle Museumsbesuche"]},
+     {nr:"8.1.2",titel:"Kulturelle Phänomene reflektieren",
+      context:"Rezeption mündlich · Ethik: Perspektivenübernahme",
+      vorb:["Clipchamp – Podcast-Beispiele schneiden"],
+      org:["Mentimeter – Meinungsbilder","Podcastanlage – bereitstellen"],
+      lern:["Podcastanlage – Podcast aufnehmen"]},
+     {nr:"8.2.1",titel:"Kreative Ausdrucksformen nutzen",
+      context:"Produktion multimedial · Kultur: Kultur als Ausdrucksmittel",
+      vorb:["Canva – Vorlagen erstellen","Synthesia – KI-Video erstellen"],
+      org:["Padlet – Zwischenergebnisse","Teams – Projektgruppen"],
+      lern:["Clipchamp – Video schneiden","Canva – Storys gestalten","Copilot – Texte/Ideen entwickeln"]},
+     {nr:"8.2.2",titel:"Lesarten eines Kunstwerks diskutieren",
+      context:"Produktion multimedial · Ethik: Perspektivenübernahme",
+      vorb:["Copilot – Interpretationshilfen erstellen"],
+      org:["Padlet – Verschiedene Lesarten sammeln","Mentimeter – Abstimmung"],
+      lern:["Canva – Visuelle Interpretation erstellen","Padlet – Lesart posten"]}
+   ]}
+];
+
+const TC=['','#2563eb','#16a34a','#dc2626','#9333ea','#ea580c','#0891b2','#4f46e5','#be185d'];
+
+let activeToolThemes=new Set(['all']);
+let activePersp='all';
+
+function renderTools(){
+  const c=document.getElementById('toolsContainer');c.innerHTML='';
+  const sp=activePersp;
+  DATA.forEach(t=>{
+    const vis=activeToolThemes.has('all')||activeToolThemes.has(String(t.id));
+    const card=document.createElement('div');
+    card.className='tool-theme'+(vis?' open':' hidden');
+    card.innerHTML=`
+      <div class="th-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="th-num" style="background:${TC[t.id]}">T${t.id}</div>
+        <h2>${t.title}</h2><span class="yr">${t.year}. LJ</span><span class="arrow">&#9660;</span>
+      </div>
+      <div class="th-body">
+        ${t.lernziele.map(lz=>`
+          <div class="tool-lz" style="border-left-color:${TC[t.id]}">
+            <h4>${lz.nr} ${lz.titel}</h4>
+            <div class="lz-context">${lz.context}</div>
+            <div class="tool-grid">
+              ${sp==='all'||sp==='vorb'?`<div class="tool-col col-vorb"><h6>&#128295; LP vorbereiten</h6><ul>${(lz.vorb||[]).map(v=>`<li>${v}</li>`).join('')||'<li style="color:var(--muted);font-style:italic;">–</li>'}</ul></div>`:''}
+              ${sp==='all'||sp==='org'?`<div class="tool-col col-org"><h6>&#9881; LP organisieren</h6><ul>${(lz.org||[]).map(o=>`<li>${o}</li>`).join('')||'<li style="color:var(--muted);font-style:italic;">–</li>'}</ul></div>`:''}
+              ${sp==='all'||sp==='lern'?`<div class="tool-col col-lern"><h6>&#9998; Lernende</h6><ul>${(lz.lern||[]).map(l=>`<li>${l}</li>`).join('')||'<li style="color:var(--muted);font-style:italic;">–</li>'}</ul></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div>`;
+    c.appendChild(card);
+  });
+}
+
+document.getElementById('toolThemeFilters').addEventListener('click',e=>{
+  const ch=e.target.closest('.chip');if(!ch)return;
+  const v=ch.dataset.tf;
+  if(v==='all'){activeToolThemes=new Set(['all']);}else{activeToolThemes.delete('all');activeToolThemes.has(v)?activeToolThemes.delete(v):activeToolThemes.add(v);if(!activeToolThemes.size)activeToolThemes.add('all');}
+  document.querySelectorAll('#toolThemeFilters .chip').forEach(c=>c.classList.toggle('active',activeToolThemes.has(c.dataset.tf)));
+  renderTools();
+});
+
+document.querySelectorAll('.pchip').forEach(p=>p.addEventListener('click',()=>{
+  activePersp=p.dataset.p;
+  document.querySelectorAll('.pchip').forEach(x=>x.classList.toggle('active',x.dataset.p===activePersp));
+  renderTools();
+}));
+
+function expandAll(){document.querySelectorAll('.tool-theme:not(.hidden)').forEach(c=>c.classList.add('open'));}
+function collapseAll(){document.querySelectorAll('.tool-theme').forEach(c=>c.classList.remove('open'));}
+function handlePrint(){
+  document.querySelectorAll('.tool-theme:not(.hidden)').forEach(c=>c.classList.add('open'));
+  setTimeout(()=>window.print(),200);
+}
+
+renderTools();
+</script>
+</body>
+</html>
